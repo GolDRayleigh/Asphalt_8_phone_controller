@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Phone Controller</title>
+    </head>
+    <body>
+           <div>
+                <h2>Phone Controller Webpage</h2>
+                <input id="msg" placeholder="Send a message">
+                <button onclick="sendMessage()">Send to PC</button>
+                <p id="status">Waiting...</p>
+                <p>small test</p>
+                <p id="accel">null</p>
+           </div>
+           <script>
+                let latestX = 0.0;
+                let latestY = 0.0;
+                let latestZ = 0.0;
+                async function sendMessage() {
+                    const message = document.getElementById("msg").value;
+
+                    const response = await fetch("/message",{
+                        method: "POST",
+                        headers: {"Content-Type": "application/json"},
+                        body: JSON.stringify({message: message})
+                    });
+
+                    document.getElementById("status").innerText = await response.text()
+                }
+                window.addEventListener("devicemotion",function(event){
+                    acc = event.accelerationIncludingGravity
+                    if (!acc) return;
+                    latestX = Math.round(acc.x * 100) / 100;
+                    latestY = Math.round(acc.y * 100) / 100;
+                    latestZ = Math.round(acc.z * 100) / 100;
+                    document.getElementById("accel").innerText = `X: ${acc.x} | Y: ${acc.y} | Z: ${acc.z}`
+                })
+                setInterval(async () => {
+                        const response = await fetch("/telemetry",{
+                            method:"POST",
+                            headers:{"Content-Type": "application/json"},
+                            body: JSON.stringify({x:latestX,y:latestY,z:latestZ})
+                        })
+                    }, 70)
+           </script>
+    </body>
+</html>
